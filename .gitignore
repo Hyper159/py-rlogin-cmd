@@ -1,0 +1,28 @@
+# Python
+__pycache__/
+*.py[cod]
+*.egg-info/
+build/
+dist/
+.venv/
+venv/
+
+# 本地环境与密钥
+.env
+.env.*
+*.pem
+*.key
+
+# 运行产物
+*.log
+
+# 测试与检查缓存
+.pytest_cache/
+.ruff_cache/
+.hypothesis/
+coverage.xml
+
+# IDE / 编辑器临时目录
+.screenshots/
+.idea/
+.vscode/
