@@ -1,6 +1,6 @@
 # rlogin-cmd
 
-![CI](https://github.com/Hyper159/rlogin-cmd/actions/workflows/ci.yml/badge.svg)
+![CI](https://github.com/Hyper159/py-rlogin/actions/workflows/ci.yml/badge.svg)
 
 A dependency-free Python CLI for the BSD `rlogin` protocol (RFC 1282): logs in,
 runs one command non-interactively, and prints clean text back to your console.
