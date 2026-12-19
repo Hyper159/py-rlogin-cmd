@@ -2,16 +2,14 @@
 
 ![CI](https://github.com/Hyper159/py-rlogin/actions/workflows/ci.yml/badge.svg)
 
-A dependency-free Python CLI for the BSD `rlogin` protocol (RFC 1282): logs in,
-runs one command non-interactively, and prints clean text back to your console.
-Useful for legacy Unix hosts (AIX / HP-UX / Solaris) that only expose `rlogin`.
+中文 | [English](README.en.md)
 
-> **Security notice**
-> `rlogin` sends credentials and session data **in plaintext** over TCP.
-> `rlogin-cmd.py` also injects the password automatically. Use this tool
-> **only** on hosts you are authorized to access, inside trusted networks.
-> Prefer SSH whenever the target supports it. Never paste real hosts,
-> credentials, or command output containing sensitive data into issues or PRs.
+面向脚本 / 自动化的非交互式 BSD `rlogin`（RFC 1282）命令执行器：自动登录远程主机，执行一条命令并返回清理后的纯文本输出。适合只开放 `rlogin` 的老旧 Unix 主机（AIX / HP-UX / Solaris），**Agent 可以直接把它当作远程执行工具使用**。
+
+> **安全提示**
+> `rlogin` 以**明文**通过 TCP 传输凭据和会话数据。
+> `rlogin-cmd.py` 还会自动注入密码。请**仅在**你获授权访问、且处于可信网络的主机上使用本工具。
+> 目标主机支持 SSH 时，优先使用 SSH。切勿在 Issue 或 PR 中粘贴真实主机、凭据或包含敏感数据的命令输出。
 
 ## 内容
 
@@ -23,7 +21,7 @@ Useful for legacy Unix hosts (AIX / HP-UX / Solaris) that only expose `rlogin`.
 
 ## 环境要求
 
-- Python 3.8+（CI 覆盖 3.8–3.12）
+- Python 3.8+（CI 覆盖 3.10–3.12）
 - 无第三方运行时依赖（纯标准库）
 - 目标主机开启 `rlogin` 服务（TCP 513）
 
@@ -78,7 +76,7 @@ python rlogin.py -l your_user 192.0.2.10
 
 ## 工作原理
 
-1. 创建 TCP 连接，并尝试绑定 512–1023 的保留源端口
+1. 创建 socket，并尝试绑定 512–1023 的保留源端口，然后连接远端 rlogin 服务
 2. 发送 BSD rlogin 握手：`\0` + 本地用户名 + 远程用户名 + `TERM=...`
 3. 检测密码提示并自动注入密码
 4. 等待 shell 提示符，发送命令，读取到下一个提示符为止
@@ -88,7 +86,7 @@ python rlogin.py -l your_user 192.0.2.10
 
 - **协议不加密**：密码与输出全程明文，且密码可能出现在 `ps` 进程列表中
 - **Linux 下需特权**：绑定 `<1024` 端口需要 root 或 `CAP_NET_BIND_SERVICE`，否则服务端可能拒绝连接；Windows 无此限制
-- **提示符识别是启发式的**：以 `$`、`#` 或 `>` 结尾才判定为提示符，自定义 PS1 可能导致输出截断
+- **提示符识别是启发式的**：登录阶段以 `$`、`#` 或 `>` 结尾判定提示符，命令输出阶段只把以 `$` 或 `#` 结尾的行视为结束；自定义 PS1 可能导致输出截断
 - **不返回远端退出码**：单条命令失败时脚本无法自动判断，需要自行在命令里追加 `; echo $?`
 - **每次调用新建连接**：命令之间不共享工作目录、环境变量等状态
 
